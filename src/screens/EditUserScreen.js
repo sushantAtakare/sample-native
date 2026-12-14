@@ -33,10 +33,7 @@ const EditUserScreen = ({route, navigation}) => {
         avatar: avatar.trim(),
       });
 
-      navigation.navigate('Home', {
-        shouldRefresh: true,
-        refreshKey: Date.now(),
-      });
+      navigation.goBack();
     } catch (error) {
       Alert.alert('PUT Error', error.message);
     } finally {

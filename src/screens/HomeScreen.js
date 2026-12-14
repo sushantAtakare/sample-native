@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useCallback} from 'react';
+import React, {useState, useCallback} from 'react';
 import {
   View,
   Text,
@@ -11,10 +11,11 @@ import {
   Image,
   Alert,
 } from 'react-native';
+import {useFocusEffect} from '@react-navigation/native';
 
 import {getUsers, getUserById, deleteUser} from '../services/UserService';
 
-const HomeScreen = ({navigation, route}) => {
+const HomeScreen = ({navigation}) => {
   const [users, setUsers] = useState([]);
   const [displayedUsers, setDisplayedUsers] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -38,20 +39,11 @@ const HomeScreen = ({navigation, route}) => {
     }
   }, []);
 
-  useEffect(() => {
-    fetchUsers();
-  }, [fetchUsers]);
-
-  useEffect(() => {
-    if (route.params?.shouldRefresh) {
-      setLoading(true);
+  useFocusEffect(
+    useCallback(() => {
       fetchUsers();
-      navigation.setParams({
-        shouldRefresh: undefined,
-        refreshKey: undefined,
-      });
-    }
-  }, [route.params?.shouldRefresh, route.params?.refreshKey, fetchUsers, navigation]);
+    }, [fetchUsers]),
+  );
 
   const onRefresh = () => {
     setRefreshing(true);
@@ -70,6 +62,12 @@ const HomeScreen = ({navigation, route}) => {
     if (!text.trim()) {
       setDisplayedUsers(users);
     }
+  };
+
+  const clearSearch = () => {
+    setSearchText('');
+    setError('');
+    setDisplayedUsers(users);
   };
 
   const handleSearch = async () => {
@@ -202,14 +200,24 @@ const HomeScreen = ({navigation, route}) => {
 
             <Text style={styles.sectionTitle}>Search</Text>
             <View style={styles.searchRow}>
-              <TextInput
-                style={styles.searchInput}
-                placeholder="Search by name or ID"
-                placeholderTextColor="#9CA3AF"
-                value={searchText}
-                onChangeText={handleSearchChange}
-                onSubmitEditing={handleSearch}
-              />
+              <View style={styles.searchInputWrapper}>
+                <TextInput
+                  style={styles.searchInput}
+                  placeholder="Search by name or ID"
+                  placeholderTextColor="#9CA3AF"
+                  value={searchText}
+                  onChangeText={handleSearchChange}
+                  onSubmitEditing={handleSearch}
+                />
+                {!!searchText && (
+                  <TouchableOpacity
+                    style={styles.clearButton}
+                    onPress={clearSearch}
+                    hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
+                    <Text style={styles.clearButtonText}>✕</Text>
+                  </TouchableOpacity>
+                )}
+              </View>
               <TouchableOpacity
                 style={styles.searchButton}
                 onPress={handleSearch}
@@ -278,16 +286,36 @@ const styles = StyleSheet.create({
   searchRow: {
     flexDirection: 'row',
     marginBottom: 16,
+    alignItems: 'center',
+  },
+  searchInputWrapper: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: '#D1D5DB',
+    borderRadius: 8,
+    marginRight: 8,
+    paddingRight: 8,
   },
   searchInput: {
     flex: 1,
     height: 44,
-    borderWidth: 1,
-    borderColor: '#D1D5DB',
-    borderRadius: 8,
     paddingHorizontal: 12,
     color: '#111827',
-    marginRight: 8,
+  },
+  clearButton: {
+    width: 28,
+    height: 28,
+    borderRadius: 14,
+    backgroundColor: '#E5E7EB',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  clearButtonText: {
+    color: '#4B5563',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
   searchButton: {
     backgroundColor: '#2563EB',
@@ -296,6 +324,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     minWidth: 80,
     alignItems: 'center',
+    height: 44,
   },
   card: {
     backgroundColor: '#FFFFFF',
