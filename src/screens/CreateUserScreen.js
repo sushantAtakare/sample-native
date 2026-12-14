@@ -31,10 +31,7 @@ const CreateUserScreen = ({navigation}) => {
         avatar: avatar.trim(),
       });
 
-      navigation.navigate('Home', {
-        shouldRefresh: true,
-        refreshKey: Date.now(),
-      });
+      navigation.goBack();
     } catch (error) {
       Alert.alert('Error', error.message);
     } finally {

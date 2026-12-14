@@ -48,10 +48,7 @@ const PatchUserScreen = ({route, navigation}) => {
 
       await patchUser(user.id, updatedFields);
 
-      navigation.navigate('Home', {
-        shouldRefresh: true,
-        refreshKey: Date.now(),
-      });
+      navigation.goBack();
     } catch (error) {
       Alert.alert('PATCH Error', error.message);
     } finally {
